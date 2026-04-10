@@ -6,6 +6,7 @@ export default function Signup() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
+  const [message, setMessage] = useState('')
   const navigate = useNavigate()
 
   const handleSignup = async () => {
@@ -14,6 +15,7 @@ export default function Signup() {
 
     if (error || !data.user) {
       console.error(error)
+      setMessage('Sign up failed: ' + (error?.message ?? 'Unknown error'))
       return
     }
 
@@ -25,7 +27,11 @@ export default function Signup() {
       role: 'volunteer'
     })
 
-    console.log('profile insert error:', profileError)
+    if (profileError) {
+      console.error('Profile insert failed:', profileError)
+      setMessage('Account created but profile setup failed. Please contact support.')
+      return
+    }
 
     navigate('/volunteer')
   }
@@ -36,6 +42,7 @@ export default function Signup() {
       <input placeholder="Email" onChange={e => setEmail(e.target.value)} />
       <input placeholder="Password" type="password" onChange={e => setPassword(e.target.value)} />
       <button onClick={handleSignup}>Sign Up</button>
+      {message && <p>{message}</p>}
     </div>
   )
 }

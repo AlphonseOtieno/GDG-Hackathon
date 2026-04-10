@@ -20,14 +20,19 @@ export default function Login() {
     }
 
     // fetch their role from profiles table
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('role')
       .eq('id', data.user.id)
       .single()
 
+    if (profileError || !profile) {
+      alert('Login failed: profile not found. Please contact support.')
+      return
+    }
+
     // redirect based on role
-    if (profile?.role === 'staff') {
+    if (profile.role === 'staff') {
       navigate('/staff')
     } else {
       navigate('/volunteer')
