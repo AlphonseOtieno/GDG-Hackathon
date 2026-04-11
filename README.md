@@ -2,6 +2,8 @@
 
 project is made with React, TypeScript, and Tailwind, connected to Supabase for database and authentication: Users can sign up and log in with email/password, and the app reads their role from the profiles table to redirect them to either a staff or volunteer dashboard. Routes are protected so volunteers can't access staff-only pages and vice versa. On the staff side, there's a working shift posting form that saves shifts directly to Supabase. The core skeleton is done and everything from here is building features on top of it.
 
+whats next: calendar
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
