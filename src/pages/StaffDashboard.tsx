@@ -38,23 +38,6 @@ export default function StaffDashboard() {
   const displayMsg = message.replace(/^(error|success):/, '')
  
   return (
-<<<<<<< HEAD
-    <div>
-      <h1>Staff Dashboard</h1>
-
-      <h2>Post a New Shift</h2>
-      <input placeholder="Shift title" value={title} onChange={e => setTitle(e.target.value)} />
-      <input type="date" value={date} onChange={e => setDate(e.target.value)} />
-      <input type="time" value={startTime} onChange={e => setStartTime(e.target.value)} />
-      <input type="time" value={endTime} onChange={e => setEndTime(e.target.value)} />
-      <input type="number" min={1} value={slots} onChange={e => setSlots(Number(e.target.value))} />
-      <button onClick={handlePostShift}>Post Shift</button>
-      {message && <p>{message}</p>}
-
-      <button onClick={() => navigate('/staff/profile')}>My Profile</button>
-      <button onClick={handleLogout}>Log Out</button>
-    </div>
-=======
     <>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
@@ -340,6 +323,5 @@ export default function StaffDashboard() {
         </div>
       </div>
     </>
->>>>>>> e9cce48 (updated frontend UI)
   )
 }
