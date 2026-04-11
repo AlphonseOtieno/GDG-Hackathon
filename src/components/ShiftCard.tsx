@@ -22,6 +22,7 @@ export const ShiftCard = ({ shift, volunteerId, alreadySignedUp }: Props) => {
     alreadySignedUp ? 'done' : 'idle'
   );
   const [calendarStatus, setCalendarStatus] = useState<'none' | 'adding' | 'added' | 'failed'>('none');
+  const [calendarError, setCalendarError] = useState('');
   const [slotsLeft, setSlotsLeft] = useState(shift.slots_available);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -55,7 +56,9 @@ export const ShiftCard = ({ shift, volunteerId, alreadySignedUp }: Props) => {
       await addShiftToCalendar(shift, accessToken);
       setCalendarStatus('added');
     } catch (calErr) {
+      const msg = calErr instanceof Error ? calErr.message : String(calErr);
       console.warn('Google Calendar not added:', calErr);
+      setCalendarError(msg);
       setCalendarStatus('failed');
     }
   };
@@ -148,7 +151,7 @@ export const ShiftCard = ({ shift, volunteerId, alreadySignedUp }: Props) => {
         {status === 'error' && <p className="shift-status-error">{errorMsg || 'Something went wrong. Try again.'}</p>}
         {calendarStatus === 'adding' && <p className="cal-status cal-status-adding">Adding to Google Calendar...</p>}
         {calendarStatus === 'added' && <p className="cal-status cal-status-added">📅 Added to Google Calendar</p>}
-        {calendarStatus === 'failed' && <p className="cal-status cal-status-failed">⚠ Could not add to Google Calendar — check the browser console</p>}
+        {calendarStatus === 'failed' && <p className="cal-status cal-status-failed">⚠ Could not add to Google Calendar: {calendarError}</p>}
       </div>
     </>
   );

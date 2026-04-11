@@ -32,7 +32,7 @@ export default function Profile() {
       setProfile(profileData)
  
       const { data: signups } = await supabase
-        .from('shift_signups')
+        .from('signups')
         .select('shifts(id, title, date, start_time, end_time)')
         .eq('volunteer_id', user.id)
  

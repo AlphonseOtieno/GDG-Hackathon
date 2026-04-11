@@ -32,14 +32,17 @@ export const addShiftToCalendar = async (
 ): Promise<void> => {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+  // Normalize time to HH:MM:SS — DB returns "HH:MM:SS", UI may pass "HH:MM"
+  const toISO = (t: string) => t.length === 5 ? `${t}:00` : t.slice(0, 8);
+
   const event = {
     summary: `Volunteer Shift – ${shift.title}`,
     start: {
-      dateTime: `${shift.date}T${shift.start_time}:00`,
+      dateTime: `${shift.date}T${toISO(shift.start_time)}`,
       timeZone,
     },
     end: {
-      dateTime: `${shift.date}T${shift.end_time}:00`,
+      dateTime: `${shift.date}T${toISO(shift.end_time)}`,
       timeZone,
     },
     reminders: {
