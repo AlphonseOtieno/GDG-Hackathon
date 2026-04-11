@@ -3,6 +3,7 @@ import Login from './pages/Login'
 import Signup from './pages/Signup'
 import StaffDashboard from './pages/StaffDashboard'
 import VolunteerDashboard from './pages/VolunteerDashboard'
+import Profile from './pages/Profile'
 import ProtectedRoute from './components/ProtectedRoute'
 
 export default function App() {
@@ -19,6 +20,11 @@ export default function App() {
       <Route path="/volunteer" element={
         <ProtectedRoute requiredRole="volunteer">
           <VolunteerDashboard />
+        </ProtectedRoute>
+      } />
+      <Route path="/profile" element={
+        <ProtectedRoute requiredRole="volunteer">
+          <Profile />
         </ProtectedRoute>
       } />
     </Routes>

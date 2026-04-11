@@ -13,6 +13,7 @@ export default function VolunteerDashboard() {
     <div>
       <h1>Volunteer Dashboard</h1>
       <p>Welcome, volunteer!</p>
+      <button onClick={() => navigate('/profile')}>My Profile</button>
       <button onClick={handleLogout}>Log Out</button>
     </div>
   )
