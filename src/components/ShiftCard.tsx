@@ -21,6 +21,7 @@ export const ShiftCard = ({ shift, volunteerId, alreadySignedUp }: Props) => {
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error' | 'duplicate'>(
     alreadySignedUp ? 'done' : 'idle'
   );
+  const [calendarStatus, setCalendarStatus] = useState<'none' | 'adding' | 'added' | 'failed'>('none');
   const [slotsLeft, setSlotsLeft] = useState(shift.slots_available);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -44,17 +45,19 @@ export const ShiftCard = ({ shift, volunteerId, alreadySignedUp }: Props) => {
       return;
     }
 
+    setStatus('done');
+    setSlotsLeft(prev => Math.max(0, prev - 1));
+
     // Signup succeeded — try to add to Google Calendar
+    setCalendarStatus('adding');
     try {
       const accessToken = await initGoogleAuth();
       await addShiftToCalendar(shift, accessToken);
+      setCalendarStatus('added');
     } catch (calErr) {
-      // Non-fatal: signup is already saved, just skip calendar
       console.warn('Google Calendar not added:', calErr);
+      setCalendarStatus('failed');
     }
-
-    setStatus('done');
-    setSlotsLeft(prev => Math.max(0, prev - 1));
   };
 
   return (
@@ -122,6 +125,10 @@ export const ShiftCard = ({ shift, volunteerId, alreadySignedUp }: Props) => {
         .shift-status-loading { font-size: 13px; color: rgba(255,255,255,0.3); margin-top: 8px; }
         .shift-status-done { font-size: 13px; color: #63dcb4; font-weight: 500; margin-top: 8px; }
         .shift-status-error { font-size: 13px; color: #dc6363; margin-top: 8px; }
+        .cal-status { font-size: 12px; margin-top: 4px; }
+        .cal-status-adding { color: rgba(255,255,255,0.3); }
+        .cal-status-added { color: rgba(99,220,180,0.7); }
+        .cal-status-failed { color: #dc9063; }
       `}</style>
 
       <div className="shift-card">
@@ -139,6 +146,9 @@ export const ShiftCard = ({ shift, volunteerId, alreadySignedUp }: Props) => {
         {status === 'done' && <p className="shift-status-done">✓ Signed up</p>}
         {status === 'duplicate' && <p className="shift-status-done">✓ You're already signed up</p>}
         {status === 'error' && <p className="shift-status-error">{errorMsg || 'Something went wrong. Try again.'}</p>}
+        {calendarStatus === 'adding' && <p className="cal-status cal-status-adding">Adding to Google Calendar...</p>}
+        {calendarStatus === 'added' && <p className="cal-status cal-status-added">📅 Added to Google Calendar</p>}
+        {calendarStatus === 'failed' && <p className="cal-status cal-status-failed">⚠ Could not add to Google Calendar — check the browser console</p>}
       </div>
     </>
   );

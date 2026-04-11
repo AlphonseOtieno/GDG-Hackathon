@@ -47,6 +47,7 @@ export const addShiftToCalendar = async (
       overrides: [
         { method: 'email', minutes: 1440 }, // 24hr email
         { method: 'popup', minutes: 60 },   // 1hr popup
+        { method: 'popup', minutes: 15 },   // 15min popup
       ],
     },
   };
