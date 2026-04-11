@@ -10,25 +10,22 @@ export default function Signup() {
   const navigate = useNavigate()
  
   const handleSignup = async () => {
-    const { data, error } = await supabase.auth.signUp({ email, password })
-    if (error || !data.user) {
-      console.error(error)
-      setMessage('Sign up failed: ' + (error?.message ?? 'Unknown error'))
-      return
-    }
-    const { error: profileError } = await supabase.from('profiles').insert({
-      id: data.user.id,
-      full_name: name,
-      email,
-      role: 'volunteer'
-    })
-    if (profileError) {
-      console.error('Profile insert failed:', profileError)
-      setMessage('Account created but profile setup failed. Please contact support.')
-      return
-    }
-    navigate('/volunteer')
+  const { data, error } = await supabase.auth.signUp({ email, password })
+  
+  if (error || !data.user) {
+    console.error(error)
+    setMessage('Sign up failed: ' + (error?.message ?? 'Unknown error'))
+    return
   }
+
+  // trigger already created the profile, just update the name
+  await supabase
+    .from('profiles')
+    .update({ full_name: name })
+    .eq('id', data.user.id)
+
+  navigate('/volunteer')
+}
  
   return (
     <>
