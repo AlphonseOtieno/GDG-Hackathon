@@ -17,22 +17,24 @@ interface Props {
 }
 
 export const ShiftCard = ({ shift, volunteerId, alreadySignedUp }: Props) => {
-  const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>(
+  const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error' | 'duplicate'>(
     alreadySignedUp ? 'done' : 'idle'
   );
+  const [slotsLeft, setSlotsLeft] = useState(shift.slots_available);
 
   const handleSignUp = async () => {
     setStatus('loading');
     const { error } = await supabase
-      .from('shift_signups')
+      .from('signups')
       .insert({ shift_id: shift.id, volunteer_id: volunteerId });
 
     if (error) {
       console.error(error);
-      setStatus('error');
+      setStatus(error.code === '23505' ? 'duplicate' : 'error');
       return;
     }
     setStatus('done');
+    setSlotsLeft(prev => Math.max(0, prev - 1));
   };
 
   return (
@@ -105,13 +107,17 @@ export const ShiftCard = ({ shift, volunteerId, alreadySignedUp }: Props) => {
       <div className="shift-card">
         <h3 className="shift-title">{shift.title}</h3>
         <p className="shift-meta">{shift.date} · {shift.start_time} – {shift.end_time}</p>
-        <p className="shift-slots">{shift.slots_available} slot{shift.slots_available !== 1 ? 's' : ''} available</p>
+        <p className="shift-slots">{slotsLeft} slot{slotsLeft !== 1 ? 's' : ''} available</p>
 
-        {status === 'idle' && (
+        {status === 'idle' && slotsLeft > 0 && (
           <button className="signup-btn" onClick={handleSignUp}>Sign Up</button>
+        )}
+        {status === 'idle' && slotsLeft <= 0 && (
+          <p className="shift-status-error">No slots remaining</p>
         )}
         {status === 'loading' && <p className="shift-status-loading">Signing up...</p>}
         {status === 'done' && <p className="shift-status-done">✓ Signed up</p>}
+        {status === 'duplicate' && <p className="shift-status-done">✓ You're already signed up</p>}
         {status === 'error' && <p className="shift-status-error">Something went wrong. Try again.</p>}
       </div>
     </>

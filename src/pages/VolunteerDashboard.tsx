@@ -32,7 +32,7 @@ export default function VolunteerDashboard() {
 
       
       const { data: signupData } = await supabase
-        .from('shift_signups')
+        .from('signups')
         .select('shift_id')
         .eq('volunteer_id', user.id);
 
