@@ -291,7 +291,7 @@ export default function StaffDashboard() {
             <div className="form-grid">
               <div>
                 <label className="field-label">Shift Title</label>
-                <input className="form-input" placeholder="e.g. Morning Intake" value={title} onChange={e => setTitle(e.target.value)} />
+                <input className="form-input" placeholder="e.g. Reception Desk" value={title} onChange={e => setTitle(e.target.value)} />
               </div>
               <div className="form-row">
                 <div>
