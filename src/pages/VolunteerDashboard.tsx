@@ -13,13 +13,13 @@ export const VolunteerDashboard = () => {
       if (!user) return;
       setUserId(user.id);
 
-      // Load all available shifts
+      
       const { data: shiftData } = await supabase
         .from('shifts')
         .select('*')
         .order('start_time', { ascending: true });
 
-      // Load this volunteer's existing signups
+      
       const { data: signupData } = await supabase
         .from('shift_signups')
         .select('shift_id')
