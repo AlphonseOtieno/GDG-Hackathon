@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useNavigate } from 'react-router-dom'
-
+ 
 type Profile = {
   full_name: string
   email: string
   role: string
 }
-
+ 
 type Shift = {
   id: string
   title: string
@@ -15,172 +15,305 @@ type Shift = {
   start_time: string
   end_time: string
 }
-
+ 
 export default function Profile() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [shifts, setShifts] = useState<Shift[]>([])
   const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
-
+ 
   useEffect(() => {
     const load = async () => {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { navigate('/login'); return }
-
+ 
       const { data: profileData } = await supabase
-        .from('profiles')
-        .select('full_name, email, role')
-        .eq('id', user.id)
-        .single()
-
+        .from('profiles').select('full_name, email, role').eq('id', user.id).single()
       setProfile(profileData)
-
+ 
       const { data: signups } = await supabase
         .from('shift_signups')
         .select('shifts(id, title, date, start_time, end_time)')
         .eq('volunteer_id', user.id)
-
+ 
       if (signups) {
         setShifts(signups.map((s: any) => s.shifts).filter(Boolean))
       }
-
+ 
       setLoading(false)
     }
-
     load()
   }, [navigate])
-
+ 
   const formatTime = (t: string) =>
     new Date(`1970-01-01T${t}`).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-
+ 
   const formatDate = (d: string) =>
     new Date(d).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })
-
-  if (loading) return (
-    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <p style={{ color: 'var(--text)' }}>Loading…</p>
-    </div>
-  )
-
+ 
   return (
-    <div style={{
-      flex: 1,
-      display: 'flex',
-      alignItems: 'flex-start',
-      justifyContent: 'center',
-      padding: '40px 24px',
-    }}>
-      <div style={{ width: '100%', maxWidth: '560px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-
-        {/* Profile card */}
-        <div style={{
-          background: 'var(--bg)',
-          border: '1px solid var(--border)',
-          borderRadius: '16px',
-          padding: '28px',
-          boxShadow: 'var(--shadow)',
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <div style={{
-              width: '52px',
-              height: '52px',
-              borderRadius: '50%',
-              background: 'var(--accent-bg)',
-              border: '1px solid var(--accent-border)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '20px',
-              fontWeight: 600,
-              color: 'var(--accent)',
-              flexShrink: 0,
-            }}>
-              {profile?.full_name?.[0]?.toUpperCase() ?? '?'}
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+ 
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+        .profile-root {
+          min-height: 100vh;
+          background: #0a0a0f;
+          font-family: 'DM Sans', sans-serif;
+          color: #f0f0f0;
+          position: relative;
+        }
+ 
+        .profile-root::before {
+          content: '';
+          position: fixed;
+          width: 600px; height: 600px;
+          background: radial-gradient(circle, rgba(99,180,220,0.07) 0%, transparent 65%);
+          bottom: -100px; right: -100px;
+          pointer-events: none;
+        }
+ 
+        .topbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 20px 40px;
+          border-bottom: 1px solid rgba(255,255,255,0.06);
+          position: relative;
+          z-index: 1;
+        }
+ 
+        .topbar-brand {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+ 
+        .topbar-dot {
+          width: 8px; height: 8px;
+          border-radius: 50%;
+          background: #63b4dc;
+          animation: pulse 2s ease infinite;
+        }
+ 
+        @keyframes pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.4; }
+        }
+ 
+        .topbar-name {
+          font-family: 'Syne', sans-serif;
+          font-weight: 700;
+          font-size: 15px;
+          color: rgba(255,255,255,0.7);
+        }
+ 
+        .back-btn {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          padding: 8px 16px;
+          background: transparent;
+          border: 1px solid rgba(255,255,255,0.12);
+          border-radius: 8px;
+          color: rgba(255,255,255,0.5);
+          font-size: 13px;
+          font-family: 'DM Sans', sans-serif;
+          cursor: pointer;
+          transition: border-color 0.2s, color 0.2s;
+        }
+ 
+        .back-btn:hover {
+          border-color: rgba(255,255,255,0.3);
+          color: rgba(255,255,255,0.8);
+        }
+ 
+        .profile-body {
+          max-width: 580px;
+          margin: 0 auto;
+          padding: 48px 24px;
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+          position: relative;
+          z-index: 1;
+          animation: fadeUp 0.5s ease both;
+        }
+ 
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(16px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+ 
+        .card {
+          background: rgba(255,255,255,0.03);
+          border: 1px solid rgba(255,255,255,0.08);
+          border-radius: 20px;
+          padding: 28px;
+          backdrop-filter: blur(10px);
+        }
+ 
+        .profile-header {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+        }
+ 
+        .avatar {
+          width: 54px; height: 54px;
+          border-radius: 50%;
+          background: rgba(99,180,220,0.12);
+          border: 1px solid rgba(99,180,220,0.25);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-family: 'Syne', sans-serif;
+          font-size: 20px;
+          font-weight: 700;
+          color: #63b4dc;
+          flex-shrink: 0;
+        }
+ 
+        .profile-name {
+          font-family: 'Syne', sans-serif;
+          font-size: 20px;
+          font-weight: 700;
+          color: #f0f0f0;
+          margin-bottom: 3px;
+        }
+ 
+        .profile-email {
+          font-size: 13px;
+          color: rgba(255,255,255,0.4);
+        }
+ 
+        .role-badge {
+          margin-left: auto;
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: 1.5px;
+          text-transform: uppercase;
+          color: #63b4dc;
+          background: rgba(99,180,220,0.1);
+          border: 1px solid rgba(99,180,220,0.2);
+          border-radius: 20px;
+          padding: 4px 12px;
+          flex-shrink: 0;
+        }
+ 
+        .card-title {
+          font-family: 'Syne', sans-serif;
+          font-size: 17px;
+          font-weight: 700;
+          color: #f0f0f0;
+          margin-bottom: 20px;
+        }
+ 
+        .shifts-list {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+ 
+        .shift-item {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 14px 16px;
+          border-radius: 12px;
+          border: 1px solid rgba(255,255,255,0.07);
+          background: rgba(255,255,255,0.02);
+          transition: border-color 0.2s;
+        }
+ 
+        .shift-item:hover { border-color: rgba(99,180,220,0.2); }
+ 
+        .shift-title {
+          font-weight: 600;
+          font-size: 14px;
+          color: #f0f0f0;
+          margin-bottom: 3px;
+        }
+ 
+        .shift-date {
+          font-size: 12px;
+          color: rgba(255,255,255,0.35);
+        }
+ 
+        .shift-time {
+          font-size: 12px;
+          color: #63b4dc;
+          font-weight: 500;
+          white-space: nowrap;
+        }
+ 
+        .empty-state {
+          font-size: 14px;
+          color: rgba(255,255,255,0.3);
+          font-style: italic;
+        }
+ 
+        .loading-screen {
+          min-height: 100vh;
+          background: #0a0a0f;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-family: 'DM Sans', sans-serif;
+          color: rgba(255,255,255,0.3);
+          font-size: 14px;
+        }
+      `}</style>
+ 
+      {loading ? (
+        <div className="loading-screen">Loading…</div>
+      ) : (
+        <div className="profile-root">
+          <div className="topbar">
+            <div className="topbar-brand">
+              <div className="topbar-dot" />
+              <span className="topbar-name">June Bug Center</span>
             </div>
-            <div>
-              <h2 style={{ margin: '0 0 2px' }}>{profile?.full_name}</h2>
-              <p style={{ color: 'var(--text)', fontSize: '14px', margin: 0 }}>{profile?.email}</p>
+            <button className="back-btn" onClick={() => navigate('/volunteer')}>← Dashboard</button>
+          </div>
+ 
+          <div className="profile-body">
+            <div className="card">
+              <div className="profile-header">
+                <div className="avatar">{profile?.full_name?.[0]?.toUpperCase() ?? '?'}</div>
+                <div>
+                  <div className="profile-name">{profile?.full_name}</div>
+                  <div className="profile-email">{profile?.email}</div>
+                </div>
+                <span className="role-badge">{profile?.role}</span>
+              </div>
             </div>
-            <span style={{
-              marginLeft: 'auto',
-              fontSize: '12px',
-              fontWeight: 600,
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px',
-              color: 'var(--accent)',
-              background: 'var(--accent-bg)',
-              border: '1px solid var(--accent-border)',
-              borderRadius: '6px',
-              padding: '4px 10px',
-            }}>
-              {profile?.role}
-            </span>
+ 
+            <div className="card">
+              <h2 className="card-title">My Shifts</h2>
+              {shifts.length === 0 ? (
+                <p className="empty-state">No shifts signed up yet.</p>
+              ) : (
+                <div className="shifts-list">
+                  {shifts.map(shift => (
+                    <div key={shift.id} className="shift-item">
+                      <div>
+                        <div className="shift-title">{shift.title}</div>
+                        <div className="shift-date">{formatDate(shift.date)}</div>
+                      </div>
+                      <div className="shift-time">
+                        {formatTime(shift.start_time)} – {formatTime(shift.end_time)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
-
-        {/* Shifts */}
-        <div style={{
-          background: 'var(--bg)',
-          border: '1px solid var(--border)',
-          borderRadius: '16px',
-          padding: '28px',
-          boxShadow: 'var(--shadow)',
-        }}>
-          <h2 style={{ margin: '0 0 20px' }}>My Shifts</h2>
-
-          {shifts.length === 0 ? (
-            <p style={{ color: 'var(--text)', fontSize: '15px', margin: 0 }}>No shifts signed up yet.</p>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {shifts.map(shift => (
-                <div key={shift.id} style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '14px 16px',
-                  borderRadius: '10px',
-                  border: '1px solid var(--border)',
-                  background: 'var(--code-bg)',
-                }}>
-                  <div>
-                    <p style={{ margin: '0 0 4px', fontWeight: 600, color: 'var(--text-h)', fontSize: '15px' }}>
-                      {shift.title}
-                    </p>
-                    <p style={{ margin: 0, color: 'var(--text)', fontSize: '13px' }}>
-                      {formatDate(shift.date)}
-                    </p>
-                  </div>
-                  <p style={{
-                    margin: 0,
-                    fontSize: '13px',
-                    color: 'var(--accent)',
-                    fontWeight: 500,
-                    whiteSpace: 'nowrap',
-                  }}>
-                    {formatTime(shift.start_time)} – {formatTime(shift.end_time)}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <button
-          onClick={() => navigate('/volunteer')}
-          style={{
-            padding: '10px',
-            borderRadius: '8px',
-            border: '1px solid var(--border)',
-            background: 'transparent',
-            color: 'var(--text-h)',
-            fontSize: '14px',
-            cursor: 'pointer',
-            fontFamily: 'var(--sans)',
-          }}
-        >
-          ← Back to Dashboard
-        </button>
-      </div>
-    </div>
+      )}
+    </>
   )
 }
