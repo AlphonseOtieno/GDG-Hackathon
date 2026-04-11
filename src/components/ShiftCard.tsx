@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { initGoogleAuth, addShiftToCalendar } from '../lib/googleCalendar';
 
 interface Shift {
   id: string;
@@ -20,18 +21,37 @@ export const ShiftCard = ({ shift, volunteerId, alreadySignedUp }: Props) => {
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>(
     alreadySignedUp ? 'done' : 'idle'
   );
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleSignUp = async () => {
+    if (!volunteerId) {
+      setErrorMsg('Not logged in. Please refresh and try again.');
+      setStatus('error');
+      return;
+    }
     setStatus('loading');
+    setErrorMsg('');
+
     const { error } = await supabase
       .from('shift_signups')
       .insert({ shift_id: shift.id, volunteer_id: volunteerId });
 
     if (error) {
       console.error(error);
+      setErrorMsg(error.message);
       setStatus('error');
       return;
     }
+
+    // Signup succeeded — try to add to Google Calendar
+    try {
+      const accessToken = await initGoogleAuth();
+      await addShiftToCalendar(shift, accessToken);
+    } catch (calErr) {
+      // Non-fatal: signup is already saved, just skip calendar
+      console.warn('Google Calendar not added:', calErr);
+    }
+
     setStatus('done');
   };
 
@@ -112,7 +132,7 @@ export const ShiftCard = ({ shift, volunteerId, alreadySignedUp }: Props) => {
         )}
         {status === 'loading' && <p className="shift-status-loading">Signing up...</p>}
         {status === 'done' && <p className="shift-status-done">✓ Signed up</p>}
-        {status === 'error' && <p className="shift-status-error">Something went wrong. Try again.</p>}
+        {status === 'error' && <p className="shift-status-error">{errorMsg || 'Something went wrong. Try again.'}</p>}
       </div>
     </>
   );
