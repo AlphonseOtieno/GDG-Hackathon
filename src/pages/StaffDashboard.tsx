@@ -54,6 +54,7 @@ export default function StaffDashboard() {
       <button onClick={handlePostShift}>Post Shift</button>
       {message && <p>{message}</p>}
 
+      <button onClick={() => navigate('/staff/profile')}>My Profile</button>
       <button onClick={handleLogout}>Log Out</button>
     </div>
   )
