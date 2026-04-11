@@ -1,3 +1,4 @@
+declare const google: any;
 const SCOPES = 'https://www.googleapis.com/auth/calendar.events';
 
 export const initGoogleAuth = (): Promise<string> => {
