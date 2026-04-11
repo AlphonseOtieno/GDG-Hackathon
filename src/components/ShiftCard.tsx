@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { initGoogleAuth, addShiftToCalendar } from '../lib/googleCalendar';
 
 interface Shift {
   id: string;
-  department: string;
+  title: string;
+  date: string;
   start_time: string;
   end_time: string;
-  shift_duration_hours: number;
+  slots_available: number;
 }
 
 interface Props {
@@ -20,60 +20,100 @@ export const ShiftCard = ({ shift, volunteerId, alreadySignedUp }: Props) => {
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>(
     alreadySignedUp ? 'done' : 'idle'
   );
-  const [calendarAdded, setCalendarAdded] = useState(false);
 
   const handleSignUp = async () => {
     setStatus('loading');
-
-    // 1. Write to Supabase
     const { error } = await supabase
       .from('shift_signups')
       .insert({ shift_id: shift.id, volunteer_id: volunteerId });
 
     if (error) {
+      console.error(error);
       setStatus('error');
       return;
     }
-
     setStatus('done');
-
-    // 2. Offer Google Calendar (non-blocking)
-    try {
-      const accessToken = await initGoogleAuth();
-      await addShiftToCalendar(shift, accessToken);
-      setCalendarAdded(true);
-    } catch {
-      // Calendar is optional — don't fail the signup if it errors
-    }
   };
 
   return (
-    <div className="border rounded-xl p-4 flex flex-col gap-2 bg-white shadow-sm">
-      <h3 className="font-semibold text-lg">{shift.department}</h3>
-      <p className="text-sm text-gray-500">
-        {new Date(shift.start_time).toLocaleString()} · {shift.shift_duration_hours}h
-      </p>
+    <>
+      <style>{`
+        .shift-card {
+          background: rgba(255,255,255,0.03);
+          border: 1px solid rgba(255,255,255,0.08);
+          border-radius: 16px;
+          padding: 20px 24px;
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          animation: fadeUp 0.4s ease both;
+        }
 
-      {status === 'idle' && (
-        <button
-          onClick={handleSignUp}
-          className="mt-2 bg-green-600 text-white rounded-lg px-4 py-2 text-sm hover:bg-green-700"
-        >
-          Sign Up
-        </button>
-      )}
-      {status === 'loading' && <p className="text-sm text-gray-400">Signing up...</p>}
-      {status === 'done' && (
-        <div className="flex flex-col gap-1">
-          <p className="text-sm text-green-600 font-medium">✓ Signed up</p>
-          {calendarAdded && (
-            <p className="text-xs text-blue-500">📅 Added to Google Calendar</p>
-          )}
-        </div>
-      )}
-      {status === 'error' && (
-        <p className="text-sm text-red-500">Something went wrong. Try again.</p>
-      )}
-    </div>
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        .shift-title {
+          font-family: 'Syne', sans-serif;
+          font-size: 17px;
+          font-weight: 700;
+          color: #f0f0f0;
+          margin: 0;
+        }
+
+        .shift-meta {
+          font-size: 13px;
+          color: rgba(255,255,255,0.4);
+          margin: 0;
+        }
+
+        .shift-slots {
+          font-size: 12px;
+          color: rgba(99,220,180,0.7);
+          margin: 0;
+          font-weight: 500;
+        }
+
+        .signup-btn {
+          margin-top: 10px;
+          padding: 10px 18px;
+          background: #63dcb4;
+          color: #0a0a0f;
+          border: none;
+          border-radius: 10px;
+          font-weight: 700;
+          font-size: 14px;
+          font-family: 'Syne', sans-serif;
+          cursor: pointer;
+          align-self: flex-start;
+          transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .signup-btn:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 6px 20px rgba(99,220,180,0.3);
+        }
+
+        .signup-btn:active { transform: translateY(0); }
+
+        .shift-status-loading { font-size: 13px; color: rgba(255,255,255,0.3); margin-top: 8px; }
+        .shift-status-done { font-size: 13px; color: #63dcb4; font-weight: 500; margin-top: 8px; }
+        .shift-status-error { font-size: 13px; color: #dc6363; margin-top: 8px; }
+      `}</style>
+
+      <div className="shift-card">
+        <h3 className="shift-title">{shift.title}</h3>
+        <p className="shift-meta">{shift.date} · {shift.start_time} – {shift.end_time}</p>
+        <p className="shift-slots">{shift.slots_available} slot{shift.slots_available !== 1 ? 's' : ''} available</p>
+
+        {status === 'idle' && (
+          <button className="signup-btn" onClick={handleSignUp}>Sign Up</button>
+        )}
+        {status === 'loading' && <p className="shift-status-loading">Signing up...</p>}
+        {status === 'done' && <p className="shift-status-done">✓ Signed up</p>}
+        {status === 'error' && <p className="shift-status-error">Something went wrong. Try again.</p>}
+      </div>
+    </>
   );
 };
