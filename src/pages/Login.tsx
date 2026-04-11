@@ -205,7 +205,7 @@ export default function Login() {
             </div>
             <div>
               <label className="field-label">Password</label>
-              <input className="auth-input" placeholder="••••••••" type="password" onChange={e => setPassword(e.target.value)} />
+              <input className="auth-input" placeholder="••••••••" type="password" onChange={e => setPassword(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleLogin()} />
             </div>
           </div>
  
