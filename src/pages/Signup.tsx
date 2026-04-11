@@ -18,11 +18,9 @@ export default function Signup() {
     return
   }
 
-  // trigger already created the profile, just update the name
   await supabase
     .from('profiles')
-    .update({ full_name: name })
-    .eq('id', data.user.id)
+    .upsert({ id: data.user.id, full_name: name, email, role: 'volunteer' })
 
   navigate('/volunteer')
 }
