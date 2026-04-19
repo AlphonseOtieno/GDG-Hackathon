@@ -57,7 +57,7 @@ export default function StaffDashboard() {
     if (!shiftData) return
 
     const { data: signupData } = await supabase
-      .from('shift_signups')
+      .from('signups')
       .select('shift_id, volunteer_id')
 
     setPostedShifts(shiftData.map(s => ({
