@@ -1,79 +1,37 @@
-# Current Progress (read this nate + joe)
+# June Bug Center Volunteer Scheduling
 
-project is made with React, TypeScript, and Tailwind, connected to Supabase for database and authentication: Users can sign up and log in with email/password, and the app reads their role from the profiles table to redirect them to either a staff or volunteer dashboard. Routes are protected so volunteers can't access staff-only pages and vice versa. On the staff side, there's a working shift posting form that saves shifts directly to Supabase. The core skeleton is done and everything from here is building features on top of it.
+A web app that helps the June Bug Center, an afterschool program in Floyd, Virginia, schedule its volunteers. Staff post the shifts they need covered, and volunteers sign up for them online. Built at a GDG hackathon.
 
-whats next: calendar
+| Staff: post and manage shifts | Volunteers: find and join shifts |
+| --- | --- |
+| ![Staff dashboard with a new shift form and a list of posted shifts](docs/screenshots/staff-dashboard.png) | ![Volunteer dashboard listing available shifts with sign-up buttons](docs/screenshots/volunteer-dashboard.png) |
 
-# React + TypeScript + Vite
+<sub>Screenshots use sample data.</sub>
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Features
 
-Currently, two official plugins are available:
+- **Staff** can post, edit, and cancel shifts, and see how many spots are filled.
+- **Volunteers** can create an account, sign up for shifts, and review the ones they've joined.
+- **Google Calendar:** signing up can add the shift to the volunteer's calendar, with reminders.
+- **Separate access:** staff and volunteers each have their own pages, based on their account's role.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech stack
 
-## React Compiler
+React 19, TypeScript, React Router, and Vite, with Supabase for the Postgres database and authentication, and the Google Calendar API.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Running locally
 
-## Expanding the ESLint configuration
+You'll need Node.js 22.12 or newer, a Supabase project, and a Google OAuth client ID for the calendar feature.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+1. Install dependencies with `npm install`.
+2. Create a `.env` file in the project root:
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+   ```
+   VITE_SUPABASE_URL=your-project-url
+   VITE_SUPABASE_ANON_KEY=your-publishable-key
+   VITE_GOOGLE_CLIENT_ID=your-google-client-id
+   ```
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+3. Start the app with `npm run dev`.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+The Supabase project needs three tables: `profiles`, `shifts`, and `signups`.
